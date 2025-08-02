@@ -25,20 +25,21 @@
     };
   }
 
-  function startViewTransition(
+  async function startViewTransition(
     from: HTMLElement | undefined,
     to: HTMLElement | undefined,
     cb: () => Promise<void> | void
   ) {
+    if (!document.startViewTransition) {
+      await cb();
+      return;
+    }
     setFeaturedTransitionStyle(to, from);
-    document
-      .startViewTransition(async () => {
-        await cb();
-        setFeaturedTransitionStyle(from, to);
-      })
-      .finished.then(() => {
-        setFeaturedTransitionStyle(to);
-      });
+    await document.startViewTransition(async () => {
+      await cb();
+      setFeaturedTransitionStyle(from, to);
+    }).finished;
+    setFeaturedTransitionStyle(to);
   }
 
   function setFeaturedTransitionStyle(from?: HTMLElement, to?: HTMLElement) {
